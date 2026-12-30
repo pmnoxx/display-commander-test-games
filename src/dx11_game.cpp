@@ -919,9 +919,13 @@ void Run() {
         graphics.WaitForLatency();
         if (g.fps > 0.0) {  // the game's own limit
             next_frame = (std::max)(next_frame + 1000.0 / g.fps, NowMs() - 1.0);
-            for (double left = next_frame - NowMs(); left > 0.0; left = next_frame - NowMs()) {
-                if (left > 2.0) Sleep(1);
+            if (const double left = next_frame - NowMs(); left > 1.0) {
+                // Not Sleep(1): while other windows cover the game, Windows 11 makes up to 16 ms of it.
+                static const HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+                const LARGE_INTEGER due{.QuadPart = -static_cast<LONGLONG>((left - 1.0) * 10000.0)};  // in 100 ns
+                if (SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE)) WaitForSingleObject(timer, INFINITE);
             }
+            while (NowMs() < next_frame) YieldProcessor();
         }
 
         const size_t frame = rows.size();
