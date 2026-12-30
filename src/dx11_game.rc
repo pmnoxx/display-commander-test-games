@@ -1,0 +1,2 @@
+// The character, if --character names no other: so the game is one file.
+1 10 "../characters/VRM1_Constraint_Twist_Sample.vrm"  // 10: RT_RCDATA
